@@ -1,0 +1,263 @@
+
+<style>
+.wtab{padding:6px 14px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:transparent;color:var(--color-text-secondary);font-family:var(--font-sans);}
+.wtab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-color:var(--color-border-primary);}
+.day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:1rem 0;}
+.dc{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:8px 6px;cursor:pointer;background:var(--color-background-primary);min-height:88px;}
+.dc:hover{border-color:var(--color-border-secondary);}
+.dc.sel{border-color:var(--color-border-primary);background:var(--color-background-secondary);}
+.dc.rest{background:var(--color-background-secondary);cursor:default;}
+.dn{font-size:10px;font-weight:500;color:var(--color-text-tertiary);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.sp{display:block;font-size:10px;padding:2px 5px;border-radius:3px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.s-swim{background:var(--color-background-success);color:var(--color-text-success);}
+.s-gym{background:var(--color-background-info);color:var(--color-text-info);}
+.s-run{background:var(--color-background-danger);color:var(--color-text-danger);}
+.s-bike{background:var(--color-background-warning);color:var(--color-text-warning);}
+.s-fondo{background:var(--color-background-info);color:var(--color-text-info);}
+.det{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;background:var(--color-background-primary);margin-top:.5rem;}
+.dh{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem;}
+.sb{margin-bottom:1rem;}
+.st{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;}
+.sbadge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;}
+.note{font-size:12px;color:var(--color-text-secondary);margin:6px 0 8px;padding:8px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);}
+.el{list-style:none;padding:0;margin:0;}
+.ei{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px;}
+.ei:last-child{border-bottom:none;}
+.ei.bw{background:var(--color-background-secondary);margin:0 -4px;padding:5px 4px;border-radius:3px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.en{color:var(--color-text-primary);}
+.ed{color:var(--color-text-secondary);font-size:12px;text-align:right;max-width:58%;}
+.bwtag{font-size:10px;color:var(--color-text-warning);margin-left:4px;background:var(--color-background-warning);padding:1px 5px;border-radius:3px;}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:.75rem;}
+.litem{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary);}
+.ldot{width:8px;height:8px;border-radius:2px;}
+.sec-div{border-top:0.5px solid var(--color-border-tertiary);margin:.75rem 0;}
+.sec-lbl{font-size:11px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;margin-top:.75rem;}
+</style>
+
+<div style="padding:1rem 0;">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1rem;">
+    <h2 style="font-size:18px;font-weight:500;margin:0;color:var(--color-text-primary);">Rutina abril 2026</h2>
+    <span style="font-size:12px;color:var(--color-text-tertiary);">Seleccioná un día</span>
+  </div>
+  <div class="legend">
+    <span class="litem"><span class="ldot s-swim"></span>Natación</span>
+    <span class="litem"><span class="ldot s-gym"></span>Gimnasio</span>
+    <span class="litem"><span class="ldot s-run"></span>Running</span>
+    <span class="litem"><span class="ldot s-bike"></span>Bici</span>
+    <span class="litem"><span class="ldot s-fondo"></span>Fondo</span>
+    <span class="litem"><span class="ldot" style="background:var(--color-background-warning);"></span>Peso corporal hasta la falla</span>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.5rem;" id="tabs"></div>
+  <div class="day-grid" id="grid"></div>
+  <div class="det" id="det" style="display:none;"></div>
+</div>
+
+<script>
+const D=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DF=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+
+// ex items: [name, detail, bodyweight?]
+// sections: [{label, items:[]}]
+
+const W=[
+{label:'Semana 1 — Base',s:[
+  // LUNES
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Semana de adaptación — ritmos cómodos, foco en técnica.',
+    sections:[{label:'',items:[['Calentamiento','400m libre suave (2×200m)'],['8×100m libre','Ritmo moderado · 15s desc.'],['4×100m espalda','Técnica · 20s desc.'],['Vuelta calma','200m combinado suave']]}]},
+   {t:'gym',h:'7pm',title:'Pecho + Tríceps',note:'70% de tu 1RM. Al final, series de peso corporal hasta la falla.',
+    sections:[
+      {label:'Con carga',items:[['Press banca plano','4×8 @ 70kg'],['Press banca inclinado','3×10 @ 60kg'],['Aperturas mancuernas','3×12 @ 22kg c/u'],['Press francés (EZ)','4×10 @ 35kg']]},
+      {label:'Peso corporal → hasta la falla',items:[['Flexiones de brazo','2 series · falla total · desc. 2min',true],['Dominadas agarre neutro','2 series · falla total · desc. 2min',true]]}
+    ]}],
+  // MARTES
+  [{t:'run',h:'7am',title:'Intervalos',note:'Umbral anaeróbico — esfuerzo 7/10.',
+    sections:[{label:'',items:[['Calentamiento','10min trote suave'],['6×800m','@ 4:30-4:45/km · rec. 90s trote'],['Vuelta calma','5min trote + estiramiento']]}]},
+   {t:'bike',h:'8pm',title:'Bici Z2',note:'Fondo aeróbico base. Respiración controlada.',
+    sections:[{label:'',items:[['25km continuo','@ zona 2 — ritmo conversacional'],['Cadencia','80-90 rpm']]}]}],
+  // MIÉRCOLES
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Misma distancia que lunes, variante en series más largas.',
+    sections:[{label:'',items:[['Calentamiento','400m mixto (libre + espalda)'],['4×200m libre','Ritmo controlado · 30s desc.'],['4×100m crol','Ritmo fuerte · 20s desc.'],['Vuelta calma','200m espalda suave']]}]},
+   {t:'gym',h:'7pm',title:'Espalda + Bíceps',note:'~75% en polea. Rango completo de movimiento.',
+    sections:[
+      {label:'Con carga',items:[['Polea pecho (agarre ancho)','4×10 @ 75kg'],['Remo en polea baja','4×10 @ 65kg'],['Jalón agarre cerrado supino','3×10 @ 70kg'],['Curl bíceps con barra','4×10 @ 40kg'],['Curl martillo','3×12 @ 16kg c/u']]},
+      {label:'Peso corporal → hasta la falla',items:[['Dominadas agarre prono ancho','2 series · falla total · desc. 2min',true],['Dominadas agarre supino cerrado','2 series · falla total · desc. 2min',true]]}
+    ]}],
+  // JUEVES
+  [{t:'run',h:'7am',title:'Tempo Run',note:'Ritmo sostenido — 6-7/10.',
+    sections:[{label:'',items:[['Calentamiento','10min trote'],['8km tempo','@ 5:00-5:15/km continuo'],['Vuelta calma','5min trote']]}]},
+   {t:'bike',h:'8pm',title:'Bici Z2 fondo',note:'Mayor distancia que el martes. Mantené la zona 2.',
+    sections:[{label:'',items:[['30km continuo','@ zona 2'],['Cadencia','80-90 rpm']]}]}],
+  // VIERNES
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Cierre semanal en agua — progresión de ritmo en series.',
+    sections:[{label:'',items:[['Calentamiento','400m suave mixto'],['10×100m progresivos','Primeros 5 suave → últimos 5 fuerte'],['200m continuo','Técnica de brazada'],['Vuelta calma','200m espalda']]}]},
+   {t:'gym',h:'7pm',title:'Piernas + Core',note:'75% en sentadilla. Finalizamos con sentadillas corporales hasta la falla.',
+    sections:[
+      {label:'Con carga',items:[['Sentadilla libre','4×8 @ 82kg'],['Prensa 45°','4×10 @ 150kg'],['Extensiones cuádriceps','3×12'],['Curl femoral','3×12'],['Gemelos de pie','4×15']]},
+      {label:'Peso corporal → hasta la falla',items:[['Sentadillas sin peso','2 series · falla total · desc. 2min',true],['Flexiones de brazo','2 series · falla total · desc. 90s',true]]},
+      {label:'Core',items:[['Plancha frontal','3×45s'],['Abdominales crunch','3×15']]}
+    ]}],
+  // SÁBADO
+  [{t:'rest',h:'',title:'Descanso',note:'Recuperación activa opcional: 20-30min caminata. Estiramiento y movilidad articular.',sections:[{label:'',items:[]}]}],
+  // DOMINGO
+  [{t:'fondo',h:'Mañana',title:'Fondo 12km',note:'Ritmo completamente conversacional. Volumen, no velocidad.',
+    sections:[{label:'',items:[['12km continuo','@ 5:30-6:00/km'],['Ritmo','Zona 2 — podés hablar fácil'],['Hidratación','Gel o banana a partir del km 8']]}]}]
+]},
+
+{label:'Semana 2 — Carga',s:[
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Series más largas que semana 1.',
+    sections:[{label:'',items:[['Calentamiento','400m combinado'],['4×400m libre','Ritmo controlado · 30s desc.'],['4×100m','Ritmo fuerte · 20s desc.'],['Vuelta calma','200m espalda']]}]},
+   {t:'gym',h:'7pm',title:'Pecho + Tríceps',note:'75-80%. Aumentamos carga y una serie más de peso corporal.',
+    sections:[
+      {label:'Con carga',items:[['Press banca plano','4×8 @ 77.5kg'],['Press banca inclinado','3×8 @ 65kg'],['Aperturas mancuernas','3×10 @ 24kg c/u'],['Press francés','4×8 @ 40kg']]},
+      {label:'Peso corporal → hasta la falla',items:[['Flexiones de brazo','3 series · falla total · desc. 2min',true],['Dominadas agarre neutro','3 series · falla total · desc. 2min',true]]}
+    ]}],
+  [{t:'run',h:'7am',title:'Intervalos',note:'+2 repeticiones vs semana 1. Umbral sostenido.',
+    sections:[{label:'',items:[['Calentamiento','10min trote'],['8×800m','@ 4:30/km · rec. 90s trote'],['Vuelta calma','5min + estiramiento']]}]},
+   {t:'bike',h:'8pm',title:'Bici con tempo',note:'Primera vez con bloques Z3. Controlá la respiración.',
+    sections:[{label:'',items:[['5km calentamiento','Zona 2'],['3×5km @ Z3','Rec. 3min zona 2 entre bloques'],['Hasta ~35km','Zona 2 para cerrar']]}]}],
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Series medias con foco en continuidad.',
+    sections:[{label:'',items:[['Calentamiento','400m libre progresivo'],['6×200m libre','Ritmo moderado-fuerte · 25s desc.'],['4×100m espalda','Técnica · 20s desc.'],['Vuelta calma','200m libre suave']]}]},
+   {t:'gym',h:'7pm',title:'Espalda + Bíceps',note:'~80%. Rango completo — no cortés el movimiento.',
+    sections:[
+      {label:'Con carga',items:[['Polea pecho agarre ancho','4×8 @ 82kg'],['Remo en polea baja','4×8 @ 72kg'],['Jalón agarre cerrado','3×8 @ 77kg'],['Curl bíceps con barra','4×8 @ 45kg'],['Curl martillo','3×10 @ 18kg c/u']]},
+      {label:'Peso corporal → hasta la falla',items:[['Dominadas agarre prono ancho','3 series · falla total · desc. 2min',true],['Dominadas agarre supino cerrado','3 series · falla total · desc. 2min',true]]}
+    ]}],
+  [{t:'run',h:'7am',title:'Tempo Run',note:'+1km vs semana 1. Ritmo uniforme.',
+    sections:[{label:'',items:[['Calentamiento','10min trote'],['9km tempo','@ 4:55-5:10/km continuo'],['Vuelta calma','5min trote']]}]},
+   {t:'bike',h:'8pm',title:'Bici acelerones',note:'Trabajo de potencia corta. Sprints al 95%.',
+    sections:[{label:'',items:[['10min calentamiento','Zona 2'],['10×30s sprint fuerte','Rec. 90s Z1 entre cada uno'],['Completar hasta ~35km','Zona 2']]}]}],
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Series progresivas — el cuerpo aprende a acelerar gradual.',
+    sections:[{label:'',items:[['Calentamiento','400m mixto'],['5×200m progresivos','Cada rep más rápida que la anterior'],['4×100m','Ritmo fuerte · 15s desc.'],['Vuelta calma','200m espalda suave']]}]},
+   {t:'gym',h:'7pm',title:'Piernas + Core',note:'+8kg en sentadilla. Profundidad y técnica primero.',
+    sections:[
+      {label:'Con carga',items:[['Sentadilla libre','4×8 @ 90kg'],['Prensa 45°','4×10 @ 160kg'],['Extensiones cuádriceps','3×10'],['Curl femoral','3×10'],['Gemelos de pie','4×15']]},
+      {label:'Peso corporal → hasta la falla',items:[['Sentadillas sin peso','3 series · falla total · desc. 2min',true],['Flexiones de brazo','3 series · falla total · desc. 90s',true]]},
+      {label:'Core',items:[['Plancha frontal','3×60s'],['Abdominales crunch','3×20']]}
+    ]}],
+  [{t:'rest',h:'',title:'Descanso',note:'Semana de mayor carga. Dormí 8hs, hidratate bien y prestale atención a la alimentación.',sections:[{label:'',items:[]}]}],
+  [{t:'fondo',h:'Mañana',title:'Fondo 14km',note:'+2km vs semana 1. Sin cambiar el ritmo.',
+    sections:[{label:'',items:[['14km continuo','@ 5:30-5:45/km'],['Ritmo','Zona 2 — conversacional'],['Nutrición','Gel o banana al km 9-10']]}]}]
+]},
+
+{label:'Semana 3 — Pico',s:[
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Semana pico — ritmos al umbral. Mayor demanda del mes.',
+    sections:[{label:'',items:[['Calentamiento','300m libre suave'],['6×200m libre','Ritmo umbral · 20s desc.'],['2×300m','Ritmo moderado-fuerte · 30s desc.'],['Vuelta calma','200m combinado suave']]}]},
+   {t:'gym',h:'7pm',title:'Pecho + Tríceps',note:'80-85% — cambiamos a 4×6 (énfasis en fuerza). Peso corporal al final sin descanso extra.',
+    sections:[
+      {label:'Con carga',items:[['Press banca plano','4×6 @ 85kg'],['Press banca inclinado','4×6 @ 70kg'],['Aperturas mancuernas','3×8 @ 26kg c/u'],['Press francés','4×6 @ 47.5kg'],['Dips lastrados','3×8']]},
+      {label:'Peso corporal → hasta la falla',items:[['Flexiones de brazo','3 series · falla total · desc. 90s',true],['Dominadas agarre neutro','3 series · falla total · desc. 90s',true]]}
+    ]}],
+  [{t:'run',h:'7am',title:'Intervalos 1km',note:'Repeticiones más largas. 8/10 de esfuerzo.',
+    sections:[{label:'',items:[['Calentamiento','10min trote'],['5×1000m','@ 4:15-4:25/km · rec. 2min'],['Vuelta calma','5min + estiramiento']]}]},
+   {t:'bike',h:'8pm',title:'Bici bloques Z3',note:'Bloques Z3 más largos que semana 2.',
+    sections:[{label:'',items:[['5km calentamiento','Zona 2'],['2×8km @ Z3','Rec. 5min zona 2 entre bloques'],['Completar hasta ~35km','Zona 2']]}]}],
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Series de 300m demandan buena eficiencia de brazada.',
+    sections:[{label:'',items:[['Calentamiento','400m progresivo'],['4×300m libre','Ritmo controlado · 30s desc.'],['4×100m crol','Ritmo fuerte · 15s desc.'],['Vuelta calma','200m espalda']]}]},
+   {t:'gym',h:'7pm',title:'Espalda + Bíceps',note:'~90% — carga máxima del mes en espalda. Dominadas con menor descanso.',
+    sections:[
+      {label:'Con carga',items:[['Polea pecho agarre ancho','4×6 @ 90kg'],['Remo en polea baja','4×6 @ 80kg'],['Jalón agarre cerrado','3×6 @ 82kg'],['Curl bíceps con barra','4×6 @ 50kg'],['Curl martillo','3×8 @ 22kg c/u']]},
+      {label:'Peso corporal → hasta la falla',items:[['Dominadas agarre prono ancho','3 series · falla total · desc. 90s',true],['Dominadas agarre supino cerrado','3 series · falla total · desc. 90s',true]]}
+    ]}],
+  [{t:'run',h:'7am',title:'Tempo Run',note:'Tempo máximo del ciclo — concentración total.',
+    sections:[{label:'',items:[['Calentamiento','10min trote'],['10km tempo','@ 4:50-5:00/km continuo'],['Vuelta calma','5min trote']]}]},
+   {t:'bike',h:'8pm',title:'Bici fondo mixto',note:'Mayor distancia del mes en bici. Bien hidratado.',
+    sections:[{label:'',items:[['25km @ zona 2','Ritmo aeróbico base'],['15km alternado Z2-Z3','Cambios cada 3km'],['Total 40km','Máximo del mes']]}]}],
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Bloques largos de 500m — semana pico.',
+    sections:[{label:'',items:[['Calentamiento','400m mixto'],['2×500m libre','Ritmo moderado sostenido · 45s desc.'],['4×100m','Ritmo fuerte · 15s desc.'],['Vuelta calma','200m espalda']]}]},
+   {t:'gym',h:'7pm',title:'Piernas + Core',note:'Carga máxima en piernas. Sentadillas corporales al final como burnout.',
+    sections:[
+      {label:'Con carga',items:[['Sentadilla libre','4×6 @ 95kg'],['Prensa 45°','4×8 @ 170kg'],['Extensiones cuádriceps','3×8'],['Curl femoral','3×8'],['Gemelos de pie','4×12']]},
+      {label:'Peso corporal → hasta la falla',items:[['Sentadillas sin peso','3 series · falla total · desc. 90s',true],['Flexiones de brazo','3 series · falla total · desc. 90s',true],['Dominadas (agarre libre)','2 series · falla total · desc. 2min',true]]},
+      {label:'Core',items:[['Plancha frontal','3×75s'],['Abdominales + oblicuos','3×20 cada uno']]}
+    ]}],
+  [{t:'rest',h:'',title:'Descanso',note:'Semana de mayor carga del ciclo. Este descanso es entrenar. Sueño 8hs, proteína, hidratación.',sections:[{label:'',items:[]}]}],
+  [{t:'fondo',h:'Mañana',title:'Fondo 16km',note:'Fondo más largo del mes. Nutrición obligatoria en ruta.',
+    sections:[{label:'',items:[['16km continuo','@ 5:30-5:45/km'],['Ritmo','Zona 2 — no te apresures'],['Nutrición','Gel al km 8 y al km 13'],['Post-run','Proteína + carbos dentro de los 30min']]}]}]
+]},
+
+{label:'Semana 4 — Descarga',s:[
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Descarga — sin series, sin intensidad. Sentir el agua.',
+    sections:[{label:'',items:[['2000m continuo','Ritmo cómodo sostenido (Z2)'],['Foco','Técnica de brazada, entrada, rotación']]}]},
+   {t:'gym',h:'7pm',title:'Pecho + Tríceps',note:'65% — más repeticiones, menos carga. Peso corporal reducido a 1 serie.',
+    sections:[
+      {label:'Con carga',items:[['Press banca plano','3×10 @ 65kg'],['Press banca inclinado','3×10 @ 55kg'],['Aperturas mancuernas','3×15 @ 18kg c/u'],['Press francés','3×12 @ 32kg']]},
+      {label:'Peso corporal — 1 serie suave',items:[['Flexiones de brazo','1 serie · falla total · sin apuro',true],['Dominadas agarre neutro','1 serie · falla total · sin apuro',true]]}
+    ]}],
+  [{t:'run',h:'7am',title:'Running suave',note:'Velocidades más bajas, recuperación del sistema nervioso.',
+    sections:[{label:'',items:[['Calentamiento','10min trote'],['4×600m','@ ritmo 10k · rec. 90s'],['Esfuerzo','Controlado — 6/10 máximo']]}]},
+   {t:'bike',h:'8pm',title:'Bici recuperación',note:'Activación sin fatiga. Disfrutá el rodaje.',
+    sections:[{label:'',items:[['20km continuo','@ zona 1-2 — muy cómodo'],['Cadencia','85-90 rpm']]}]}],
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Sin presión, sin cronómetro. Foco en eficiencia.',
+    sections:[{label:'',items:[['Calentamiento','400m mixto suave'],['6×200m','Ritmo cómodo — técnica y sensación'],['Vuelta calma','200m libre suave']]}]},
+   {t:'gym',h:'7pm',title:'Espalda + Bíceps',note:'Cargas bajas, volumen moderado. Peso corporal: 1 serie tranquila.',
+    sections:[
+      {label:'Con carga',items:[['Polea pecho agarre ancho','3×12 @ 70kg'],['Remo en polea baja','3×12 @ 60kg'],['Curl bíceps con barra','3×12 @ 35kg'],['Curl martillo','3×12 @ 14kg c/u']]},
+      {label:'Peso corporal — 1 serie suave',items:[['Dominadas agarre prono ancho','1 serie · falla total · sin apuro',true],['Dominadas agarre supino cerrado','1 serie · falla total · sin apuro',true]]}
+    ]}],
+  [{t:'run',h:'7am',title:'Trote regenerativo',note:'Piernas limpias para el fondo del domingo.',
+    sections:[{label:'',items:[['7km suave','@ 5:30-5:45/km — muy cómodo'],['Esfuerzo','5/10 — conversacional']]}]},
+   {t:'bike',h:'8pm',title:'Bici suave',note:'Recuperación activa. Sin esfuerzo.',
+    sections:[{label:'',items:[['25km','@ zona 1-2 — ritmo muy suave']]}]}],
+  [{t:'swim',h:'7am',title:'Natación 2km',note:'Último nado del mes — disfrutá el agua.',
+    sections:[{label:'',items:[['Calentamiento','400m mixto suave'],['4×200m','Ritmo cómodo · 30s desc.'],['4×100m','Moderado — técnica'],['Vuelta calma','200m espalda']]}]},
+   {t:'gym',h:'7pm',title:'Piernas + Core',note:'Descarga piernas. Sentadillas corporales: 1 serie tranquila.',
+    sections:[
+      {label:'Con carga',items:[['Sentadilla libre','3×10 @ 77kg'],['Prensa 45°','3×12 @ 140kg'],['Extensiones cuádriceps','3×15'],['Curl femoral','3×15'],['Gemelos de pie','4×15']]},
+      {label:'Peso corporal — 1 serie suave',items:[['Sentadillas sin peso','1 serie · falla total · sin apuro',true],['Flexiones de brazo','1 serie · falla total · sin apuro',true]]},
+      {label:'Core',items:[['Plancha frontal','3×45s']]}
+    ]}],
+  [{t:'rest',h:'',title:'Descanso',note:'Cierre de ciclo. Muy buen mes. Hidratación, sueño y nutrición para mañana.',sections:[{label:'',items:[]}]}],
+  [{t:'fondo',h:'Mañana',title:'Fondo 12km',note:'Descarga — misma distancia que semana 1, ritmo más cómodo.',
+    sections:[{label:'',items:[['12km continuo','@ 5:45-6:00/km — muy fácil'],['Ritmo','Zona 1-2 — recompensa del mes'],['Disfrutá','Sin presión, sin objetivo de tiempo']]}]}]
+]}
+];
+
+let cw=0,sd=null;
+
+function tabs(){
+  document.getElementById('tabs').innerHTML=W.map((w,i)=>
+    `<button class="wtab${i===cw?' active':''}" onclick="sw(${i})">${w.label}</button>`).join('');
+}
+
+function grid(){
+  const wk=W[cw];
+  document.getElementById('grid').innerHTML=wk.s.map((day,di)=>{
+    const r=day[0].t==='rest';
+    return `<div class="dc${r?' rest':''}${sd===di?' sel':''}" onclick="${r?'':'selectDay('+di+')'}">
+      <div class="dn">${D[di]}</div>
+      ${r?`<span style="font-size:10px;color:var(--color-text-tertiary);">Rest</span>`:
+        day.map(s=>`<span class="sp s-${s.t}">${s.h} ${s.title}</span>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function detail(){
+  const el=document.getElementById('det');
+  if(sd===null){el.style.display='none';return;}
+  const day=W[cw].s[sd];
+  if(day[0].t==='rest'){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML=`<div class="dh">${DF[sd]} · ${W[cw].label.split(' — ')[0]}</div>`+
+    day.map((s,i)=>{
+      const secs=s.sections.map(sec=>`
+        ${sec.label?`<div class="sec-div"></div><div class="sec-lbl">${sec.label}</div>`:''}
+        ${sec.items.length?`<ul class="el">${sec.items.map(e=>`
+          <li class="ei${e[2]?' bw':''}">
+            <span class="en">${e[0]}${e[2]?`<span class="bwtag">falla</span>`:''}</span>
+            <span class="ed">${e[1]}</span>
+          </li>`).join('')}</ul>`:''}
+      `).join('');
+      return `${i>0?'<hr style="border:none;border-top:0.5px solid var(--color-border-tertiary);margin:.75rem 0;">':''}
+        <div class="sb">
+          <div class="st"><span class="sbadge s-${s.t}">${s.h?s.h+' · ':''}${s.title}</span></div>
+          ${s.note?`<div class="note">${s.note}</div>`:''}
+          ${secs}
+        </div>`;
+    }).join('');
+}
+
+function sw(i){cw=i;sd=null;tabs();grid();detail();}
+function selectDay(di){sd=sd===di?null:di;grid();detail();}
+
+tabs();grid();detail();
+</script>

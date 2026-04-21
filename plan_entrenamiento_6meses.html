@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Entrenamiento 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;background:#f0efe9;color:#1a1a1a;min-height:100vh;}
+#app{max-width:800px;margin:0 auto;padding:16px;}
+
+/* HEADER */
+.header h1{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:2px;}
+.header p{font-size:12px;color:#888;margin-bottom:14px;}
+
+/* MONTH TABS */
+.mts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:12px;}
+.mts::-webkit-scrollbar{display:none;}
+.mt{flex-shrink:0;padding:8px 18px;font-size:13px;font-weight:600;border-radius:20px;cursor:pointer;background:#fff;color:#666;border:none;font-family:inherit;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.mt.on{background:#1a1a1a;color:#fff;}
+
+/* VOLUME PILLS */
+.vols{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.vc{font-size:12px;padding:5px 11px;border-radius:12px;background:#fff;color:#555;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.07);}
+.vc.g{background:#14532d;color:#fff;}
+
+/* LEGEND */
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.07);}
+.li{display:flex;align-items:center;gap:5px;font-size:12px;color:#444;font-weight:500;}
+.ld{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+
+/* CALENDAR HEADER */
+.chd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px;}
+.chd span{text-align:center;font-size:11px;color:#999;font-weight:700;letter-spacing:.04em;padding:2px 0;}
+
+/* CALENDAR GRID */
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.cc{
+  min-height:94px;border:1.5px solid #e2e1dc;border-radius:10px;
+  padding:8px 6px 6px;background:#fff;position:relative;
+  -webkit-tap-highlight-color:transparent;transition:border-color .12s,box-shadow .12s;
+}
+.cc.x{border-color:transparent;background:transparent;pointer-events:none;}
+.cc.pre{opacity:.15;pointer-events:none;}
+.cc.rest{background:#f5f4f0;border-color:#e5e4df;pointer-events:none;}
+.cc.day-sel{border-color:#1a1a1a;border-width:2px;box-shadow:0 2px 10px rgba(0,0,0,.13);}
+.cc.tw{border-style:dashed;border-color:#d97706;}
+.cn{font-size:14px;color:#888;font-weight:700;margin-bottom:6px;line-height:1;cursor:pointer;display:inline-block;}
+.cc.day-sel .cn{color:#1a1a1a;}
+
+/* SESSION PILLS IN CELL — each is individually clickable */
+.sp{
+  display:block;font-size:10px;font-weight:700;padding:3px 6px;border-radius:5px;
+  margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.3;cursor:pointer;border:1.5px solid transparent;
+  transition:border-color .1s,opacity .1s;
+}
+.sp:hover{opacity:.8;}
+.sp.act-sel{border-color:#1a1a1a !important;}
+.sp-sw{background:#d1fae5;color:#065f46;}
+.sp-gy{background:#dbeafe;color:#1e3a8a;}
+.sp-ru{background:#fee2e2;color:#7f1d1d;}
+.sp-bk{background:#fef3c7;color:#78350f;}
+.sp-fo{background:#ede9fe;color:#3730a3;}
+.sp-te{background:#fef3c7;color:#78350f;border-style:dashed;border-color:#d97706;}
+.sp-rs{color:#ccc;font-size:10px;font-weight:500;cursor:default;}
+
+/* SELECTION MODE TOGGLE */
+.sel-hint{font-size:11px;color:#999;margin-bottom:8px;font-style:italic;}
+
+/* DETAIL PANEL */
+.dp{margin-top:14px;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 3px 16px rgba(0,0,0,.11);}
+.dp-head{padding:14px 18px 10px;border-bottom:1px solid #f0f0f0;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.dp-left{flex:1;}
+.dp-date{font-size:17px;font-weight:700;margin-bottom:2px;}
+.dp-week{font-size:12px;color:#888;font-weight:500;}
+.dp-act-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;white-space:nowrap;}
+.test-banner{background:#fff8e1;border-left:4px solid #f59e0b;padding:11px 16px;font-size:12px;color:#78350f;font-weight:500;line-height:1.6;}
+.sblock{padding:15px 18px;}
+.sblock+.sblock{border-top:1px solid #f0f0f0;}
+.sbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:6px;margin-bottom:5px;}
+.stitle{font-size:15px;font-weight:700;margin-bottom:8px;}
+.hora{font-size:11px;font-weight:500;opacity:.65;}
+.snote{font-size:12px;color:#666;padding:8px 11px;background:#f8f8f6;border-radius:8px;margin-bottom:9px;border-left:3px solid #ddd;line-height:1.6;}
+ul.elist{list-style:none;}
+.erow{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0;border-bottom:1px solid #f2f2f0;gap:10px;}
+.erow:last-child{border-bottom:none;}
+.erow.bw{background:#fffde7;margin:0 -5px;padding:6px 5px;border-radius:5px;border-bottom:1px solid #f2f2f0;}
+.ename{font-size:13px;color:#1a1a1a;font-weight:500;}
+.edesc{font-size:12px;color:#777;text-align:right;flex-shrink:0;max-width:55%;}
+.ftag{font-size:9px;background:#fde68a;color:#5d4037;padding:2px 5px;border-radius:3px;margin-left:5px;font-weight:700;vertical-align:middle;}
+.seclabel{font-size:10px;color:#bbb;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin:10px 0 5px;padding-top:8px;border-top:1px solid #f2f2f0;}
+.close-btn{background:#f0efe9;border:none;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;color:#666;font-family:inherit;font-weight:600;flex-shrink:0;margin-top:2px;}
+.close-btn:hover{background:#e5e4df;}
+
+/* BADGE COLORS */
+.bg-sw{background:#d1fae5;color:#065f46;}
+.bg-gy{background:#dbeafe;color:#1e3a8a;}
+.bg-ru{background:#fee2e2;color:#7f1d1d;}
+.bg-bk{background:#fef3c7;color:#78350f;}
+.bg-fo{background:#ede9fe;color:#3730a3;}
+.bg-te{background:#fef3c7;color:#78350f;}
+
+.sp-txt-m { display: none; }
+
+@media(max-width:540px){
+  .cc{min-height:68px;padding:4px 3px;border-radius:6px;}
+  .cn{font-size:13px;margin-bottom:4px;}
+  .sp{font-size:10px;padding:2px;border-width:1px;text-align:center;}
+  .sp-txt-d { display: none; }
+  .sp-txt-m { display: inline; }
+  .dp-date{font-size:15px;}
+  .sblock{padding:13px 14px;}
+  .chd span{font-size:10px;letter-spacing:0;}
+  .leg{padding:10px;gap:8px;}
+  .vc{font-size:11px;padding:4px 8px;}
+  .header h1{font-size:18px;}
+}
+@media(max-width:380px){
+  .cc{min-height:56px;padding:3px 2px;}
+  .cn{font-size:12px;margin-bottom:2px;}
+  .sp{font-size:9px;padding:2px 0px;letter-spacing:-0.2px;}
+  #app{padding:10px 4px;}
+  .leg{gap:5px;}
+  .li{font-size:11px;}
+  .mt{padding:6px 14px;font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>Plan de entrenamiento 2026</h1>
+    <p>Inicio: lunes 6 de abril &nbsp;·&nbsp; Meta: 40km natación · 120km running · 400km bici / mes</p>
+  </div>
+  <div class="mts" id="mts"></div>
+  <div class="vols" id="vols"></div>
+  <div class="leg">
+    <span class="li"><span class="ld" style="background:#6ee7b7;"></span>Natación</span>
+    <span class="li"><span class="ld" style="background:#93c5fd;"></span>Gimnasio</span>
+    <span class="li"><span class="ld" style="background:#fca5a5;"></span>Running</span>
+    <span class="li"><span class="ld" style="background:#fcd34d;"></span>Bici</span>
+    <span class="li"><span class="ld" style="background:#c4b5fd;"></span>Fondo</span>
+    <span class="li"><span class="ld" style="background:#fcd34d;outline:2px dashed #d97706;outline-offset:1px;"></span>Test fuerza</span>
+  </div>
+  <div class="sel-hint">Tocá el número del día para ver todas las sesiones · Tocá una etiqueta para ver solo esa actividad</div>
+  <div class="chd"><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span></div>
+  <div class="cg" id="cg"></div>
+  <div class="dp" id="dp" style="display:none;"></div>
+</div>
+
+<script>
+const TS=new Date(2026,3,6);
+const MO=[{n:'Abril',m:3},{n:'Mayo',m:4},{n:'Junio',m:5},{n:'Julio',m:6},{n:'Agosto',m:7},{n:'Septiembre',m:8}];
+const DN=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const MN=['','','','Abril','Mayo','Junio','Julio','Agosto','Septiembre'];
+
+const PR={
+  spk:[2.0,2.6,3.0,3.2,3.5,3.8],swm:[0.85,0.92,1.0,0.75],
+  fnd:[[12,14,16,12],[14,16,18,14],[16,18,20,16],[17,19,21,17],[18,20,22,18],[20,22,25,20]],
+  tmp:[8,9,10,11,12,13],btu:[25,30,35,40,44,48],bth:[30,35,40,45,48,52],
+  bn:[100,102.5,105,107.5,110,112.5],cb:[100,102.5,105,108,110,112.5],sq:[110,113,116,120,123,127.5],
+  iv:[{r:6,d:'800m',p:'4:30/km',rc:'90s'},{r:8,d:'800m',p:'4:25/km',rc:'90s'},
+      {r:6,d:'1000m',p:'4:20/km',rc:'2min'},{r:5,d:'1200m',p:'4:15/km',rc:'2min'},
+      {r:5,d:'1500m',p:'4:10/km',rc:'2:30'},{r:4,d:'2000m',p:'4:05/km',rc:'3min'}],
+  py:[null,'Box jumps 3×5 + Jump squats 3×8','Depth jumps 3×5 + Flexiones explosivas 3×8',
+      'Saltos horizontales 3×5 + Plyo push-ups 3×8','Drop jump 3×3 + Clap push-ups 3×6',
+      'Complejo: sentadilla 3×3 @ 60% + salto vertical 3×5'],
+  st:[19,27,32,34,37,40],rt:[80,90,100,108,115,120],bt:[200,250,300,340,370,400]
+};
+
+function r25(v){return Math.round(v/2.5)*2.5;}
+function dow(d){const j=d.getDay();return j===0?6:j-1;}
+function mi(d){return d.getMonth()-3;}
+function wim(d){return Math.min(Math.floor((d.getDate()-1)/7),3);}
+function isAct(d){return d>=TS;}
+
+function stypes(date){
+  if(!isAct(date))return[];
+  const d=dow(date),m=mi(date);
+  if(m<0||m>5)return[];
+  if(d===5)return['rest'];if(d===6)return['fondo'];
+  const w=wim(date);
+  if(d===0||d===2||d===4)return w===3?['swim','test']:['swim','gym'];
+  if(d===1||d===3)return['run','bike'];
+  return[];
+}
+
+function swimW(m,w){
+  const dist=Math.round(PR.spk[m]*PR.swm[w]*10)/10;
+  const wu=Math.min(300+m*20,400),cd=200,main=Math.max(Math.round((dist*1000-wu-cd)/50)*50,200);
+  if(w===3)return{title:`Natación ${dist}km`,note:'Descarga — nado continuo, foco en técnica de brazada.',secs:[{items:[['Continuo',`${dist}km @ zona 2`],['Foco','Entrada de mano, rotación y patada eficiente']]}]};
+  const U=[100,200,300],RS=['15s','25s','30s'],PA=['moderado','controlado-fuerte','umbral'];
+  return{title:`Natación ${dist}km`,note:`${['Base aeróbica','Progresión de series','Semana pico'][w]}`,
+    secs:[{items:[['Calentamiento',`${wu}m mixto suave`],[`${Math.max(Math.round(main/U[w]),2)}×${U[w]}m libre`,`Ritmo ${PA[w]} · ${RS[w]} desc.`],['Vuelta calma',`${cd}m espalda suave`]]}]};
+}
+
+function gymW(m,w,day){
+  const bn=PR.bn[m],cb=PR.cb[m],sq=PR.sq[m];
+  const PCT=[0.75,0.80,0.86,0.65],S=[4,4,4,3],R=[8,8,6,10];
+  const bwS=m>=1?3:2,py=PR.py[m],p=PCT[w],sc=Math.round(p*100);
+
+  // Derived weights
+  const bp=r25(bn*p),bi2=r25(bn*p*.87),ap=r25(bn*.24);       // pecho
+  const sp=r25(bn*p*.55),lat=r25(4+m*1.5),frt=r25(3+m*1);    // hombros
+  const fr=r25(bn*p*.43),ext=r25(bn*p*.28),dip=r25(bn*p*.15); // tríceps
+  const cp=r25(cb*p),rw=r25(cb*p*.87),jl=r25(cb*p*.91);       // espalda
+  const fp=r25(cb*p*.38),rm=r25(bn*p*.35);                     // face pull, remo 1 brazo
+  const cu=r25(bn*p*.45),cm2=r25(cu*.42),cc=r25(cu*.38);       // bíceps
+  const sq2=r25(sq*p),pr2=r25(sq*p*1.78),rdl=r25(sq*p*.82);   // piernas
+  const ht=r25(sq*p*1.3),gem=r25(sq*p*.35);                    // hip thrust, gemelos
+
+  // ── TEST WEEK ───────────────────────────────────────────────
+  if(w===3){
+    if(day===0)return{isTest:true,title:'Test Fuerza — Pecho + Hombros',
+      note:`Evaluación mensual. Meta: superar ${bn}kg en press banca y ${r25(bn*.55)}kg en press militar.`,
+      secs:[
+        {label:'Calentamiento + rampa (pecho)',items:[
+          ['Activación general','15min movilidad + activación pectoral'],
+          ['Rampa banca',`Barra → ${r25(bn*.6)} → ${r25(bn*.72)} → ${r25(bn*.82)} → ${r25(bn*.9)} → ${r25(bn*.95)}kg`]]},
+        {label:'Tests principales',items:[
+          ['1RM press banca plano',`Meta: superar ${bn}kg`],
+          ['1RM press militar mancuernas',`Meta: superar ${r25(bn*.55)}kg`]]},
+        {label:'Complementario',items:[
+          ['Press inclinado','3×10 @ 65%'],
+          ['Elevaciones laterales','3×15 — técnica limpia']]},
+        {label:'Peso corporal — anotá las reps',items:[
+          ['Flexiones hasta la falla','2 series — registrá',true],
+          ['Dominadas agarre neutro','2 series — registrá',true]]}]};
+
+    if(day===2)return{isTest:true,title:'Test Fuerza — Espalda + Bíceps',
+      note:`Meta: superar ${cb}kg en polea y máximo personal de dominadas.`,
+      secs:[
+        {label:'Calentamiento + rampa',items:[
+          ['Activación general','15min movilidad'],
+          ['Rampa polea pecho',`Hasta ${r25(cb*.94)}kg`]]},
+        {label:'Tests principales',items:[
+          ['1RM polea pecho agarre ancho',`Meta: superar ${cb}kg`]]},
+        {label:'Peso corporal — anotá las reps',items:[
+          ['Dominadas agarre prono ancho — MÁX','Máximo de reps — registrá',true],
+          ['Dominadas agarre supino cerrado — MÁX','Máximo de reps',true]]},
+        {label:'Complementario',items:[
+          ['Curl bíceps con barra','3×10 @ 65%'],
+          ['Face pulls','3×15 — hombro posterior']]}]};
+
+    if(day===4)return{isTest:true,title:'Test Fuerza — Piernas + Explosividad',
+      note:`Meta: superar ${sq}kg en sentadilla. Registrá el salto vertical para medir potencia.`,
+      secs:[
+        {label:'Calentamiento + rampa',items:[
+          ['Activación general','15min movilidad cadera/tobillo'],
+          ['Rampa sentadilla',`Barra → ${r25(sq*.6)} → ${r25(sq*.72)} → ${r25(sq*.84)} → ${r25(sq*.92)} → ${r25(sq*.97)}kg`]]},
+        {label:'Tests fuerza',items:[
+          ['1RM sentadilla libre',`Meta: superar ${sq}kg`],
+          ['1RM Romanian Deadlift',`Referencia: ~${r25(sq*.82)}kg`]]},
+        {label:'Test explosividad',items:[
+          ['Salto vertical — MÁX','3 intentos — anotá el mejor (cm)']]},
+        {label:'Peso corporal — anotá las reps',items:[
+          ['Sentadillas sin peso — MÁX','Máximo de reps',true],
+          ['Flexiones — MÁX','Máximo de reps',true]]},
+        {label:'Core — evaluación',items:[
+          ['Plancha frontal','Tiempo máximo sostenido — anotá'],
+          ['Elevación de piernas colgado — MÁX','Máximo de reps limpias']]}]};
+  }
+
+  // ── LUNES — PECHO + HOMBROS + TRÍCEPS (Push) ────────────────
+  if(day===0){
+    return{title:'Pecho + Hombros + Tríceps',
+      note:`PUSH · Semana ${w+1} · ${sc}% · ${S[w]}×${R[w]} — Compound + aislación + hombros completos`,
+      secs:[
+        {label:`Pecho · ${sc}% · ${S[w]}×${R[w]}`,items:[
+          ['Press banca plano',`${S[w]}×${R[w]} @ ${bp}kg`],
+          ['Press banca inclinado',`${S[w]}×${R[w]} @ ${bi2}kg`],
+          ['Aperturas mancuernas plano',`3×${R[w]+2} @ ${ap}kg c/u`],
+          ['Cable crossover o contractura',`3×${R[w]+2} — rango completo`]]},
+        {label:`Hombros · ${sc}% · ${S[w]}×${R[w]}`,items:[
+          ['Press militar mancuernas',`${S[w]}×${R[w]} @ ${sp}kg c/u`],
+          ['Elevaciones laterales',`3×${12+w*2} @ ${lat}kg c/u`],
+          ['Elevaciones frontales alternas',`3×${10+w*2} @ ${r25(lat*.7)}kg c/u`],
+          ['Pájaro (hombro posterior)',`3×${12+w*2} @ ${r25(lat*.6)}kg c/u`]]},
+        {label:`Tríceps · ${sc}%`,items:[
+          ['Press francés con barra EZ',`${S[w]}×${R[w]} @ ${fr}kg`],
+          ['Extensiones en polea alta',`3×${R[w]+2} @ ${ext}kg`],
+          ...(m>=2?[['Dips en paralelas',`3×${R[w]} — peso corporal`]]:[])]},
+        ...(py&&w<3?[{label:'Pliometría',items:[['Ejercicio del mes',py]]}]:[]),
+        {label:'Peso corporal — hasta la falla',items:[
+          ['Flexiones de brazo',`${bwS} series · desc. ${w<2?'2min':'90s'}`,true],
+          ['Dominadas agarre neutro',`${bwS} series · desc. ${w<2?'2min':'90s'}`,true]]}]};}
+
+  // ── MIÉRCOLES — ESPALDA + BÍCEPS + HOMBRO POSTERIOR (Pull) ──
+  if(day===2){
+    return{title:'Espalda + Bíceps + Hombro Posterior',
+      note:`PULL · Semana ${w+1} · ${sc}% · ${S[w]}×${R[w]} — Estructura completa de tracción`,
+      secs:[
+        {label:`Espalda · ${sc}% · ${S[w]}×${R[w]}`,items:[
+          ['Polea pecho agarre ancho',`${S[w]}×${R[w]} @ ${cp}kg`],
+          ['Remo en polea baja agarre neutro',`${S[w]}×${R[w]} @ ${rw}kg`],
+          ['Jalón agarre cerrado supino',`3×${R[w]} @ ${jl}kg`],
+          ['Remo unilateral mancuerna',`3×${R[w]} @ ${rm}kg c/brazo`],
+          ['Pull-over en polea',`3×${R[w]+2} @ ${r25(cp*.45)}kg`]]},
+        {label:`Hombro posterior + cuello escapular`,items:[
+          ['Face pulls en polea',`3×${12+w*2} @ ${fp}kg`],
+          ['Elevaciones en W (rear delt)',`3×${12+w*2} @ ${r25(lat*.55)}kg c/u`]]},
+        {label:`Bíceps · ${sc}%`,items:[
+          ['Curl bíceps con barra recta',`${S[w]}×${R[w]} @ ${cu}kg`],
+          ['Curl martillo mancuerna',`3×${R[w]+2} @ ${cm2}kg c/u`],
+          ['Curl concentrado en banco',`3×${R[w]+2} @ ${cc}kg c/brazo`],
+          ['Curl en polea baja',`3×${R[w]+2} @ ${r25(cu*.55)}kg`]]},
+        ...(py&&w<3?[{label:'Pliometría',items:[['Ejercicio del mes',py]]}]:[]),
+        {label:'Peso corporal — hasta la falla',items:[
+          ['Dominadas agarre prono ancho',`${bwS} series · desc. ${w<2?'2min':'90s'}`,true],
+          ['Dominadas agarre supino cerrado',`${bwS} series · desc. ${w<2?'2min':'90s'}`,true]]}]};}
+
+  // ── VIERNES — PIERNAS + CORE COMPLETO ───────────────────────
+  if(day===4){
+    const plankT=30+m*8+w*10,crunchR=15+m*2+w*3,legR=10+m*1+w*2,twistR=16+m*2+w*2;
+    return{title:'Piernas + Core completo',
+      note:`LEGS · Semana ${w+1} · ${sc}% · ${S[w]}×${R[w]} — Estructura de tren inferior + core funcional`,
+      secs:[
+        {label:`Piernas · ${sc}% · ${S[w]}×${R[w]}`,items:[
+          ['Sentadilla libre',`${S[w]}×${R[w]} @ ${sq2}kg`],
+          ['Prensa 45°',`${S[w]}×${R[w]+2} @ ${pr2}kg`],
+          ['Romanian Deadlift (RDL)',`${S[w]}×${R[w]} @ ${rdl}kg`],
+          ['Hip thrust con barra',`${S[w]}×${R[w]} @ ${ht}kg`],
+          ['Extensiones cuádriceps',`3×${R[w]+2}`],
+          ['Curl femoral acostado',`3×${R[w]+2}`],
+          ['Gemelos de pie (máquina o barra)',`4×15 @ ${gem}kg`],
+          ['Gemelos sentado',`3×20 — tempo 2-1-2`]]},
+        ...(py&&w<3?[{label:'Pliometría',items:[['Ejercicio del mes',py]]}]:[]),
+        {label:'Peso corporal — hasta la falla',items:[
+          ['Sentadillas sin peso',`${bwS} series · desc. ${w<2?'2min':'90s'}`,true],
+          ['Flexiones de brazo',`${bwS} series · desc. ${w<2?'2min':'90s'}`,true],
+          ...(m>=3?[['Dominadas (agarre libre)','2 series · falla total',true]]:[])]},
+        {label:'Core — circuito funcional',items:[
+          ['Plancha frontal',`3×${plankT}s`],
+          ['Plancha lateral (c/lado)',`3×${Math.round(plankT*.7)}s`],
+          ['Crunch con peso (disco)',`3×${crunchR} @ ${r25(5+m*2.5)}kg`],
+          ['Elevación de piernas colgado',`3×${legR}`],
+          ['Russian twist con disco',`3×${twistR} @ ${r25(5+m*1.5)}kg`],
+          ['Rueda abdominal',`3×${8+m+w*2} reps`],
+          ['Dead bug',`3×${8+m} (c/lado)`]]}]};}
+}
+
+function runW(m,w,day){
+  if(day===1){const iv=PR.iv[m];
+    return{title:'Running — Intervalos',note:`Calentamiento 10min + enfriamiento 5min. Esfuerzo 7-8/10.`,
+      secs:[{items:[['Calentamiento','10min trote suave'],[`${iv.r}×${iv.d}`,`@ ${iv.p} · rec. ${iv.rc} trote`],['Vuelta calma','5min trote + estiramiento']]}]};}
+  const km=w===3?Math.max(PR.tmp[m]-2,6):PR.tmp[m]+Math.max(0,w-1);
+  return{title:'Running — Tempo',note:`Esfuerzo sostenido 6-7/10. Total ~${km+3}km.`,
+    secs:[{items:[['Calentamiento','10min trote suave'],[`${km}km tempo`,`@ ${['5:10/km','5:00/km','4:50/km','5:20/km'][w]} continuo`],['Vuelta calma','5min trote']]}]};}
+
+function bikeW(m,w,day){
+  const base=day===1?PR.btu[m]:PR.bth[m];
+  const km=w===3?Math.round(base*.7):Math.round(base*(.85+w*.075));
+  if(w===0)return{title:`Bici Z2 — ${km}km`,note:'Fondo aeróbico, zona 2 todo el recorrido.',secs:[{items:[[`${km}km continuo`,'@ zona 2'],['Cadencia','80-90 rpm']]}]};
+  if(w===3)return{title:`Bici descarga — ${km}km`,note:'Activación sin fatiga.',secs:[{items:[[`${km}km continuo`,'@ zona 1-2 — muy cómodo'],['Cadencia','85-90 rpm']]}]};
+  if(day===1&&w===1)return{title:`Bici bloques Z3 — ${km}km`,note:'Intervalos aeróbico-intensos.',secs:[{items:[['5km calentamiento','Zona 2'],[`3×${Math.round(km*.14)}km @ Z3`,'Rec. 3min Z2'],[`Hasta ${km}km`,'Zona 2']]}]};
+  if(day===1&&w===2)return{title:`Bici acelerones — ${km}km`,note:'Potencia y capacidad anaeróbica corta.',secs:[{items:[['10min calentamiento','Zona 2'],[`${6+m}×30s sprint`,'Rec. 90s Z1'],[`Hasta ${km}km`,'Zona 2']]}]};
+  if(day===3&&w===1)return{title:`Bici mixta Z2/Z3 — ${km}km`,note:'Bloques alternados.',secs:[{items:[[`${Math.round(km*.5)}km`,'Zona 2'],[`2×${Math.round(km*.18)}km`,'@ Z3 · rec. 5min'],[`Hasta ${km}km`,'Zona 2']]}]};
+  return{title:`Bici fondo — ${km}km`,note:'Distancia pico de la semana.',secs:[{items:[[`${Math.round(km*.55)}km`,'@ zona 2'],[`${km-Math.round(km*.55)}km`,'@ zona 2-3 alternado']]}]};}
+
+function fondoW(m,w){
+  const km=PR.fnd[m][w];
+  return{title:`Fondo — ${km}km`,note:'Zona 2 completamente conversacional. Volumen sobre velocidad.',
+    secs:[{items:[[`${km}km continuo`,`@ ${['5:30-6:00/km','5:30-5:45/km','5:30-5:45/km','5:45-6:00/km'][w]}`],
+          ['Ritmo','Zona 2 — podés hablar fácil toda la corrida'],
+          ...(km>=15?[['Nutrición',`Gel al km ${Math.round(km*.5)} y km ${Math.round(km*.75)}`]]:km>=10?[['Hidratación','Gel o banana al km 8']]:[])]}]};}
+
+// Returns array of session objects for a date
+function getWkt(date){
+  if(!isAct(date))return null;
+  const m=mi(date),w=wim(date),d=dow(date),types=stypes(date);
+  if(!types.length||types[0]==='rest')return null;
+  const sess=[];
+  if(types.includes('swim')){const s=swimW(m,w);sess.push({type:'swim',title:s.title,hora:'7:00 am',note:s.note,secs:s.secs});}
+  if(types.includes('gym')||types.includes('test')){const g=gymW(m,w,d);if(g)sess.push({type:g.isTest?'test':'gym',title:g.title,hora:'7:00 pm',note:g.note,secs:g.secs,isTest:g.isTest});}
+  if(types.includes('run')){
+    const r=runW(m,w,d);sess.push({type:'run',title:r.title,hora:'7:00 am',note:r.note,secs:r.secs});
+    const b=bikeW(m,w,d);sess.push({type:'bike',title:b.title,hora:'8:00 pm',note:b.note,secs:b.secs});}
+  if(types.includes('fondo')){const f=fondoW(m,w);sess.push({type:'fondo',title:f.title,hora:'Mañana',note:f.note,secs:f.secs});}
+  return sess;
+}
+
+const spC={swim:'sp-sw',gym:'sp-gy',run:'sp-ru',bike:'sp-bk',fondo:'sp-fo',test:'sp-te'};
+const bgC={swim:'bg-sw',gym:'bg-gy',run:'bg-ru',bike:'bg-bk',fondo:'bg-fo',test:'bg-te'};
+const LBL={swim:'Natación',gym:'Gimnasio',run:'Running',bike:'Bici',fondo:'Fondo',test:'Test Fuerza'};
+const S_LBL={swim:'Nat',gym:'Gym',run:'Run',bike:'Bici',fondo:'Fondo',test:'Test'};
+const SNAME={swim:'Natación',gym:'Gimnasio',run:'Running',bike:'Bici',fondo:'Fondo',test:'Test Fuerza'};
+
+// State
+let cm=0;        // current month index
+let selDate=null; // selected date
+let selType=null; // selected activity type (null = show all)
+
+function rTabs(){
+  document.getElementById('mts').innerHTML=MO.map((m,i)=>
+    `<button class="mt${i===cm?' on':''}" onclick="setCM(${i})">${m.n}</button>`).join('');
+}
+
+function rVols(){
+  const sv=PR.st[cm],rv=PR.rt[cm],bv=PR.bt[cm];
+  const si=cm>0?PR.st[cm-1]:14,ri=cm>0?PR.rt[cm-1]:65,bi=cm>0?PR.bt[cm-1]:155;
+  document.getElementById('vols').innerHTML=
+    `<span class="vc">🏊 Natación: ${sv}km${cm>0?' (+'+( sv-si)+'km)':''}</span>`+
+    `<span class="vc">🏃 Running: ${rv}km${cm>0?' (+'+(rv-ri)+'km)':''}</span>`+
+    `<span class="vc">🚴 Bici: ${bv}km${cm>0?' (+'+(bv-bi)+'km)':''}</span>`+
+    (cm===5?`<span class="vc g">✓ Meta alcanzada</span>`:`<span class="vc">Progreso: ${Math.round(cm/5*100)}%</span>`);
+}
+
+function rCal(){
+  const{m}=MO[cm];
+  const first=new Date(2026,m,1),last=new Date(2026,m+1,0),sdow=dow(first);
+  let h='';
+  for(let i=0;i<sdow;i++)h+='<div class="cc x"></div>';
+  for(let d=1;d<=last.getDate();d++){
+    const date=new Date(2026,m,d),types=stypes(date),active=isAct(date);
+    const isRest=types.includes('rest');
+    const isT=wim(date)===3&&(types.includes('gym')||types.includes('test'));
+    const isDaySel=selDate&&date.toDateString()===selDate.toDateString();
+    let cls='cc';
+    if(!active)cls+=' pre';
+    else if(isRest)cls+=' rest';
+    if(isT&&active&&!isRest)cls+=' tw';
+    if(isDaySel)cls+=' day-sel';
+    const actTypes=types.filter(t=>t!=='rest');
+    // Day number — click = select whole day
+    const numClick=active&&!isRest?`onclick="selectDay(${d},event)"`:'' ;
+    // Pill for each activity
+    const pills=actTypes.map(t=>{
+      const isActSel=isDaySel&&selType===t;
+      return`<span class="sp ${spC[t]}${isActSel?' act-sel':''}" onclick="selectAct(${d},'${t}',event)"><span class="sp-txt-d">${LBL[t]}</span><span class="sp-txt-m">${S_LBL[t]}</span></span>`;
+    }).join('');
+    const restLbl=isRest?'<span class="sp sp-rs"><span class="sp-txt-d">Descanso</span><span class="sp-txt-m">Desc</span></span>':'';
+    h+=`<div class="${cls}"><div class="cn"${numClick?` ${numClick} style="cursor:pointer;"`:''}>${d}</div>${active&&!isRest?pills:restLbl}</div>`;
+  }
+  document.getElementById('cg').innerHTML=h;
+}
+
+function rDetail(){
+  const el=document.getElementById('dp');
+  if(!selDate){el.style.display='none';return;}
+  const sessions=getWkt(selDate);
+  if(!sessions){el.style.display='none';return;}
+
+  // Filter sessions if an activity is selected
+  const toShow=selType?sessions.filter(s=>s.type===selType):sessions;
+  if(!toShow.length){el.style.display='none';return;}
+
+  const w=wim(selDate),isT=w===3&&toShow.some(s=>s.isTest);
+  const actLabel=selType?`<span class="dp-act-badge ${bgC[selType]||'bg-gy'}">${SNAME[selType]}</span>`:'';
+
+  let h=`<div class="dp-head">
+    <div class="dp-left">
+      <div class="dp-date">${DN[dow(selDate)]} ${selDate.getDate()} de ${MN[selDate.getMonth()]}</div>
+      <div class="dp-week">Semana ${w+1} del mes${selType?' · '+SNAME[selType]:isT?' · Semana de evaluación':''}</div>
+    </div>
+    ${actLabel}
+    <button class="close-btn" onclick="clearSel()">✕ Cerrar</button>
+  </div>`;
+
+  if(isT&&!selType)h+=`<div class="test-banner">⚡ Semana de test mensual — registrá 1RM y máximos de dominadas, flexiones y salto vertical para ajustar las cargas del mes siguiente.</div>`;
+  if(isT&&selType==='test')h+=`<div class="test-banner">⚡ Test mensual — evaluá tu 1RM y registrá los resultados para calibrar el próximo mes.</div>`;
+
+  toShow.forEach((s,i)=>{
+    h+=`<div class="sblock">
+      <span class="sbadge ${bgC[s.type]||'bg-gy'}">${LBL[s.type]} <span class="hora">· ${s.hora}</span></span>
+      <div class="stitle">${s.title}</div>`;
+    if(s.note)h+=`<div class="snote">${s.note}</div>`;
+    (s.secs||[]).forEach(sec=>{
+      if(sec.label)h+=`<div class="seclabel">${sec.label}</div>`;
+      h+='<ul class="elist">';
+      (sec.items||[]).forEach(item=>{
+        if(!item)return;
+        const bw=item[2];
+        h+=`<li class="erow${bw?' bw':''}">
+          <span class="ename">${item[0]}${bw?`<span class="ftag">falla</span>`:''}</span>
+          <span class="edesc">${item[1]||''}</span>
+        </li>`;
+      });
+      h+='</ul>';
+    });
+    h+='</div>';
+  });
+
+  el.innerHTML=h;
+  el.style.display='block';
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+// Select whole day (show all sessions)
+function selectDay(d,e){
+  if(e)e.stopPropagation();
+  const date=new Date(2026,MO[cm].m,d);
+  if(selDate&&date.toDateString()===selDate.toDateString()&&!selType){
+    selDate=null;selType=null;
+  } else {
+    selDate=date;selType=null;
+  }
+  rCal();rDetail();
+}
+
+// Select specific activity on a day
+function selectAct(d,type,e){
+  if(e)e.stopPropagation();
+  const date=new Date(2026,MO[cm].m,d);
+  const sameDay=selDate&&date.toDateString()===selDate.toDateString();
+  if(sameDay&&selType===type){
+    // Deselect activity but keep day selected
+    selType=null;
+  } else {
+    selDate=date;selType=type;
+  }
+  rCal();rDetail();
+}
+
+function clearSel(){selDate=null;selType=null;rCal();rDetail();}
+
+function setCM(i){cm=i;selDate=null;selType=null;rTabs();rVols();rCal();rDetail();}
+
+rTabs();rVols();rCal();
+</script>
+</body>
+</html>
